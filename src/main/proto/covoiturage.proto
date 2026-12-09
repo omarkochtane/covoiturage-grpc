@@ -1,0 +1,87 @@
+syntax = "proto3";
+
+package covoiturage;
+
+option java_multiple_files = true;
+option java_package = "tn.iset.covoiturage.grpc";
+option java_outer_classname = "CovoiturageProto";
+
+// ---------- Messages communs ----------
+message Trajet {
+  int32  id            = 1;
+  string conducteur    = 2;
+  string depart        = 3;
+  string destination   = 4;
+  string date_heure    = 5;
+  int32  places_total  = 6;
+  int32  places_dispo  = 7;
+  double prix          = 8;
+}
+
+// ---------- TrajetService ----------
+message PublierTrajetRequest {
+  string conducteur  = 1;
+  string depart      = 2;
+  string destination = 3;
+  string date_heure  = 4;
+  int32  places      = 5;
+  double prix        = 6;
+}
+message ChercherTrajetRequest {
+  string depart      = 1;   // vide = tous
+  string destination = 2;   // vide = tous
+}
+message TrajetId { int32 id = 1; }
+
+service TrajetService {
+  rpc Publier (PublierTrajetRequest) returns (Trajet);
+  rpc Chercher (ChercherTrajetRequest) returns (stream Trajet);   // server streaming
+  rpc Obtenir (TrajetId) returns (Trajet);
+  rpc DecrementerPlaces (TrajetId) returns (Trajet);              // appele par ReservationService
+}
+
+// ---------- ReservationService ----------
+message Reservation {
+  int32  id         = 1;
+  int32  trajet_id  = 2;
+  string passager   = 3;
+  string statut     = 4;
+}
+message ReserverRequest {
+  int32  trajet_id = 1;
+  string passager  = 2;
+}
+message ReservationId { int32 id = 1; }
+
+service ReservationService {
+  rpc Reserver (ReserverRequest) returns (Reservation);
+  rpc Obtenir (ReservationId) returns (Reservation);              // appele par NotationService
+  rpc ListerParTrajet (TrajetId) returns (stream Reservation);
+}
+
+// ---------- NotationService ----------
+message NoterRequest {
+  int32  reservation_id = 1;
+  int32  note           = 2;   // 1..10
+  string commentaire    = 3;
+}
+message Note {
+  int32  id             = 1;
+  int32  reservation_id = 2;
+  string conducteur     = 3;
+  int32  note           = 4;
+  string commentaire    = 5;
+}
+message MoyenneRequest { string conducteur = 1; }
+message Vide {}
+message Moyenne {
+  string conducteur = 1;
+  double moyenne    = 2;
+  int32  nombre     = 3;
+}
+
+service NotationService {
+  rpc Noter (NoterRequest) returns (Note);
+  rpc MoyenneConducteur (MoyenneRequest) returns (Moyenne);
+  rpc ListerMoyennes (Vide) returns (stream Moyenne);              // classement de tous les conducteurs
+}

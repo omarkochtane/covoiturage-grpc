@@ -1,0 +1,19 @@
+# --- Java / Maven (NetBeans) ---
+target/
+nbproject/private/
+nbbuild/
+nbdist/
+build/
+dist/
+*.class
+*.war
+*.ear
+*.iml
+.claude/
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+~$*
+.idea/
+.vscode/
